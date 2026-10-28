@@ -1,0 +1,227 @@
+/* Login (LoginPage.jsx, 2026-10-28): premium red and white, the same in every UI theme. Left: the brand, a rotating line
+   and a route on which a truck runs Booked → Manifested → In transit → Delivered (a plane above); right: a frosted white
+   sign-in card that rises in, its fields one after another. Parcels drift up behind everything. Motion stops for people
+   who ask their system for less of it. */
+.lx {
+  --lx-deep: #3d030b;
+  --lx-dark: #6d0814;
+  --lx-red: #c8102e;
+  --lx-bright: #e2364c;
+  --lx-pink: #ffb3bd;
+  --lx-ink: #26070c;
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  overflow: hidden;
+  background: radial-gradient(1200px 700px at 15% 10%, #9b0b20 0%, transparent 60%),
+    radial-gradient(900px 600px at 90% 90%, #7a0916 0%, transparent 60%),
+    linear-gradient(140deg, var(--lx-deep) 0%, var(--lx-dark) 45%, #a50d22 100%);
+  color: #fff;
+  font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+/* ---------------------------------------------------------------- moving background */
+.lx-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.lx-bg::after {   /* fine dot grid, fading out towards the edges */
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, .14) 1px, transparent 1.2px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse at 35% 45%, #000 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 35% 45%, #000 0%, transparent 70%);
+}
+.lx-blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; mix-blend-mode: screen; animation: lx-drift 18s ease-in-out infinite alternate; }
+.lx-blob.b1 { width: 460px; height: 460px; left: -120px; top: -140px; background: #e2364c; }
+.lx-blob.b2 { width: 380px; height: 380px; right: 8%; bottom: -160px; background: #ff5a6e; animation-duration: 22s; animation-delay: -6s; }
+.lx-blob.b3 { width: 300px; height: 300px; left: 38%; top: 30%; background: #9b0b20; opacity: .5; animation-duration: 26s; animation-delay: -12s; }
+@keyframes lx-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(60px, 40px) scale(1.12); }
+  100% { transform: translate(-40px, 70px) scale(.95); }
+}
+
+/* parcels: taped boxes rising slowly */
+.lx-parcel {
+  position: absolute; bottom: -90px; left: var(--x); width: var(--s); height: var(--s); border-radius: 7px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04));
+  border: 1px solid rgba(255, 255, 255, .22); box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  animation: lx-rise var(--d) linear var(--delay) infinite;
+}
+.lx-parcel::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 18%; transform: translateY(-50%); background: rgba(255, 255, 255, .2); }
+.lx-parcel::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 18%; transform: translateX(-50%); background: rgba(255, 255, 255, .2); }
+@keyframes lx-rise {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  85% { opacity: .9; }
+  100% { transform: translateY(-120vh) rotate(var(--r, 200deg)); opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- theme chooser */
+.lx-theme { position: absolute; top: 16px; right: 16px; z-index: 5; }
+.lx-theme .ant-btn { background: rgba(255, 255, 255, .14) !important; border: 1px solid rgba(255, 255, 255, .35) !important; color: #fff !important;
+  backdrop-filter: blur(8px); border-radius: 999px !important; box-shadow: none !important; font-weight: 600; }
+.lx-theme .ant-btn:hover { background: rgba(255, 255, 255, .24) !important; }
+
+/* ---------------------------------------------------------------- hero (left) */
+.lx-hero { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; padding: 56px 6vw; gap: 22px; }
+.lx-brand { display: flex; align-items: center; gap: 12px; animation: lx-fade-up .7s ease both; }
+.lx-brand-mark {
+  width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px;
+  background: #fff; color: var(--lx-red); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); overflow: hidden;
+}
+.lx-brand-mark img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.lx-brand-name { font-size: 20px; font-weight: 800; letter-spacing: .3px; }
+.lx-brand-tag { display: block; font-size: 12px; font-weight: 500; opacity: .75; letter-spacing: 2px; text-transform: uppercase; }
+
+.lx-headline { margin: 6px 0 0; font-size: clamp(30px, 3.4vw, 48px); line-height: 1.12; font-weight: 800; letter-spacing: -.5px; animation: lx-fade-up .7s .1s ease both; }
+.lx-rotator { display: block; height: 1.2em; overflow: hidden; }
+.lx-words { display: block; animation: lx-words 12s cubic-bezier(.7, 0, .3, 1) infinite; }
+.lx-words > span {
+  display: block; height: 1.2em; line-height: 1.2em;
+  background: linear-gradient(90deg, #ffffff 0%, #ffd0d6 60%, #ff8c9b 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@keyframes lx-words {
+  0%, 20% { transform: translateY(0); }
+  25%, 45% { transform: translateY(-20%); }
+  50%, 70% { transform: translateY(-40%); }
+  75%, 95% { transform: translateY(-60%); }
+  100% { transform: translateY(-80%); }
+}
+.lx-sub { margin: 0; max-width: 520px; font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, .78); animation: lx-fade-up .7s .2s ease both; }
+
+/* the route scene */
+.lx-scene { width: 100%; max-width: 620px; height: auto; overflow: visible; animation: lx-fade-up .8s .3s ease both; }
+.lx-route-base { fill: none; stroke: rgba(255, 255, 255, .22); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 12; }
+.lx-route-draw { fill: none; stroke: url(#lx-route-grad); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 900; stroke-dashoffset: 900;
+  animation: lx-draw 2.6s .5s cubic-bezier(.6, 0, .2, 1) forwards; filter: drop-shadow(0 0 6px rgba(255, 140, 155, .7)); }
+.lx-route-flow { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 22; animation: lx-flow 1.4s linear infinite; }
+@keyframes lx-draw { to { stroke-dashoffset: 0; } }
+@keyframes lx-flow { to { stroke-dashoffset: -24; } }
+.lx-pin-dot { fill: #fff; stroke: var(--lx-red); stroke-width: 3; }
+.lx-pin-ring { fill: none; stroke: #fff; stroke-width: 2; transform-box: fill-box; transform-origin: center;
+  animation: lx-ping 2.4s ease-out infinite; animation-delay: calc(var(--i) * .6s); }
+@keyframes lx-ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(3.2); opacity: 0; } }
+.lx-pin-label { fill: rgba(255, 255, 255, .9); font-size: 12px; font-weight: 700; letter-spacing: .4px; text-anchor: middle; }
+/* the stops pop in one by one as the route draws itself (--i: 0 … 3, set by RouteScene) */
+.lx-pin { opacity: 0; animation: lx-pop .5s ease forwards; animation-delay: calc(.6s + var(--i) * .7s); }
+@keyframes lx-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.lx-truck-body { fill: #fff; }
+.lx-truck-cab { fill: #ffd0d6; }
+.lx-truck-window { fill: var(--lx-dark); }
+.lx-truck-wheel { fill: var(--lx-ink); stroke: #fff; stroke-width: 1.5; }
+.lx-truck-stripe { fill: var(--lx-red); }
+.lx-plane { fill: rgba(255, 255, 255, .9); }
+.lx-plane-trail { fill: none; stroke: rgba(255, 255, 255, .25); stroke-width: 1.5; stroke-dasharray: 3 7; }
+
+.lx-features { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.lx-features li {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(6px);
+  animation: lx-fade-up .6s ease both; animation-delay: calc(.45s + var(--i) * .1s);
+}
+.lx-features li .anticon { color: var(--lx-pink); }
+
+/* ---------------------------------------------------------------- sign-in (right) */
+.lx-panel { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 72px 24px 24px; }
+.lx-card {
+  position: relative; box-sizing: border-box; width: 100%; max-width: 440px; padding: 34px 32px 28px; border-radius: 24px; overflow: hidden; color: var(--lx-ink);
+  background: rgba(255, 255, 255, .94); backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 40px 90px rgba(30, 0, 6, .45), 0 0 0 1px rgba(255, 255, 255, .6) inset;
+  animation: lx-card-in .8s cubic-bezier(.2, .8, .2, 1) both;
+}
+.lx-card::before {   /* the moving red edge on top */
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 4px;
+  background: linear-gradient(90deg, var(--lx-dark), var(--lx-bright), #ffd0d6, var(--lx-bright), var(--lx-dark)); background-size: 200% 100%;
+  animation: lx-sheen 3.5s linear infinite;
+}
+.lx-card::after {   /* a soft red glow in the corner */
+  content: ''; position: absolute; width: 220px; height: 220px; right: -90px; top: -90px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(226, 54, 76, .18), transparent 70%); pointer-events: none;
+}
+@keyframes lx-card-in { from { opacity: 0; transform: translateY(40px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes lx-sheen { to { background-position: -200% 0; } }
+.lx-card.lx-shake { animation: lx-shake .5s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes lx-shake {
+  10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-8px); } 40%, 60% { transform: translateX(8px); }
+}
+
+.lx-card-brand { display: none; align-items: center; gap: 10px; margin-bottom: 18px; font-weight: 800; font-size: 16px; color: var(--lx-dark); }
+.lx-card-brand .lx-brand-mark { width: 38px; height: 38px; border-radius: 11px; font-size: 18px; background: linear-gradient(135deg, var(--lx-bright), var(--lx-dark)); color: #fff; }
+.lx-hello { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.3px; color: var(--lx-ink); }
+.lx-hint { margin: 6px 0 22px; color: #7a5a5f; font-size: 14px; }
+
+.lx-field { animation: lx-fade-up .5s ease both; animation-delay: calc(.35s + var(--i) * .08s); }
+@keyframes lx-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* form boxes: the same look in every UI theme */
+.lx .lx-card .ant-form-item { margin-bottom: 16px; }
+.lx .lx-card .ant-form-item-label { padding-bottom: 6px !important; }
+.lx .lx-card .ant-form-item-label > label { color: #5c3a40 !important; font-size: 12px !important; font-weight: 700 !important; letter-spacing: .6px; text-transform: uppercase; height: auto !important; }
+.lx .lx-card .ant-input-affix-wrapper,
+.lx .lx-card .ant-select .ant-select-selector {
+  min-height: 46px !important; border-radius: 12px !important; border: 1.5px solid #ecd9dc !important; background: #fffafa !important;
+  box-shadow: none !important; transition: border-color .2s, box-shadow .2s, background .2s !important; padding-inline: 12px !important;
+}
+.lx .lx-card .ant-select .ant-select-selector { display: flex; align-items: center; }
+.lx .lx-card .ant-input-affix-wrapper:hover,
+.lx .lx-card .ant-select:hover .ant-select-selector { border-color: #e7a3ad !important; }
+.lx .lx-card .ant-input-affix-wrapper-focused,
+.lx .lx-card .ant-input-affix-wrapper:focus-within,
+.lx .lx-card .ant-select-focused .ant-select-selector {
+  border-color: var(--lx-red) !important; background: #fff !important; box-shadow: 0 0 0 4px rgba(200, 16, 46, .12) !important;
+}
+.lx .lx-card .ant-input-affix-wrapper .ant-input { background: transparent !important; font-size: 15px !important; color: var(--lx-ink) !important; font-family: inherit !important; }
+.lx .lx-card .ant-select-selection-item { font-size: 14px !important; color: var(--lx-ink) !important; font-family: inherit !important; }
+.lx .lx-card .ant-input-prefix { margin-inline-end: 10px; color: #b3818a; font-size: 16px; transition: color .2s; }
+.lx .lx-card .ant-input-affix-wrapper:focus-within .ant-input-prefix { color: var(--lx-red); }
+.lx .lx-card .ant-input-password-icon { color: #b3818a !important; }
+.lx .lx-card .ant-form-item-explain-error { font-size: 12px; margin-top: 2px; }
+.lx .lx-card input:-webkit-autofill, .lx .lx-card input:autofill {
+  -webkit-box-shadow: 0 0 0 1000px #fffafa inset !important; box-shadow: 0 0 0 1000px #fffafa inset !important; -webkit-text-fill-color: var(--lx-ink) !important;
+}
+.lx .lx-card .ant-input-affix-wrapper:has(input:autofill), .lx .lx-card .ant-input-affix-wrapper:has(input:-webkit-autofill) { background: #fffafa !important; }
+.lx-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lx-caps { display: flex; align-items: center; gap: 6px; margin: -8px 0 12px; font-size: 12px; font-weight: 600; color: #b45309; animation: lx-fade-up .25s ease both; }
+
+/* the sign-in button: red gradient, a light sweep across it, the arrow slides on hover */
+.lx-submit {
+  position: relative; width: 100%; height: 50px; margin-top: 6px; border: 0; border-radius: 14px; cursor: pointer; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 700 16px/1 inherit; letter-spacing: .3px; color: #fff;
+  background: linear-gradient(135deg, var(--lx-bright) 0%, var(--lx-red) 50%, var(--lx-dark) 100%); background-size: 160% 160%;
+  box-shadow: 0 12px 26px rgba(200, 16, 46, .35); transition: transform .2s, box-shadow .2s, background-position .5s;
+}
+.lx-submit::after {
+  content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); animation: lx-sweep 3.2s 1.2s ease-in-out infinite;
+}
+@keyframes lx-sweep { 0% { left: -60%; } 40%, 100% { left: 130%; } }
+.lx-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 18px 34px rgba(200, 16, 46, .42); background-position: 100% 100%; }
+.lx-submit:active:not(:disabled) { transform: translateY(0); }
+.lx-submit:focus-visible { outline: 3px solid rgba(200, 16, 46, .35); outline-offset: 3px; }
+.lx-submit:disabled { cursor: progress; opacity: .9; }
+.lx-submit .lx-arrow { transition: transform .25s; }
+.lx-submit:hover:not(:disabled) .lx-arrow { transform: translateX(5px); }
+.lx-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: lx-spin .7s linear infinite; }
+@keyframes lx-spin { to { transform: rotate(360deg); } }
+
+.lx-secure { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 16px 0 0; font-size: 12px; color: #8c6c71; }
+.lx-foot { margin: 18px 0 0; font-size: 12px; color: rgba(255, 255, 255, .7); text-align: center; }
+.lx .lx-card .ant-alert { border-radius: 12px; margin-bottom: 16px; }
+
+/* ---------------------------------------------------------------- small screens: the card over the moving background */
+@media (max-width: 959px) {
+  .lx { grid-template-columns: minmax(0, 1fr); }
+  .lx-hero { display: none; }
+  .lx-panel { min-width: 0; padding: 72px 16px 24px; }
+  .lx-card { padding: 28px 22px 24px; }
+  .lx-card-brand { display: flex; }
+}
+@media (max-width: 420px) { .lx-row { grid-template-columns: 1fr; gap: 0; } }
+
+/* less motion when the system asks for it */
+@media (prefers-reduced-motion: reduce) {
+  .lx *, .lx *::before, .lx *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  .lx-parcel, .lx-truck, .lx-plane-group { display: none; }
+  .lx-route-draw { stroke-dashoffset: 0; }
+}

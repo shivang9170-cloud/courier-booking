@@ -1,0 +1,52 @@
+/* Courier booking (CourierBookingPage.jsx): one dense page — small labels above small boxes, grouped in bordered boxes,
+   everything on one screen like the courier software the client knows. Colours come from the app theme. */
+.cb { font-size: 12px; }
+.cb .cb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cb .cb-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.cb .cb-head .cb-who { text-align: right; font-size: 11px; line-height: 1.25; opacity: .85; }
+.cb .cb-box { border: 1px solid var(--cb-line, rgba(0, 0, 0, .14)); border-radius: 6px; padding: 4px 8px 6px; margin-bottom: 6px;
+  background: var(--cb-box, rgba(255, 255, 255, .55)); }
+.cb .cb-grid { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); column-gap: 8px; row-gap: 2px; align-items: end; }
+.cb .cb-split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cb .cb-split > .cb-box { margin-bottom: 6px; }
+.cb .cb-f { min-width: 0; }
+.cb .cb-f > label { display: flex; align-items: center; gap: 4px; font-size: 11px; line-height: 16px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; opacity: .8; }
+.cb .cb-f > label.req::after { content: '*'; color: #d4380d; }
+.cb .cb-f .ant-form-item { margin: 0; }
+.cb .cb-f .ant-form-item-explain { font-size: 10px; min-height: 0; line-height: 12px; }
+.cb .cb-f .ant-input, .cb .cb-f .ant-input-number, .cb .cb-f .ant-select-selector, .cb .cb-f .ant-picker { font-size: 12px; }
+.cb .cb-f .ant-input-number { width: 100%; }
+.cb .cb-auto .ant-input, .cb .cb-auto .ant-input-number, .cb input[readonly] { background: var(--cb-auto, rgba(0, 0, 0, .05)); }
+.cb .cb-key .ant-input, .cb .cb-key .ant-input-number, .cb .cb-key .ant-input-affix-wrapper { background: #fff1e0; border-color: #f0a35e; }
+.cb .cb-ok .ant-input { background: #e9f7e9; }
+.cb .cb-bottom { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 6px; }
+.cb .cb-pieces .ant-table { font-size: 12px; }
+.cb .cb-pieces .ant-table-cell { padding: 2px 6px !important; }
+.cb .cb-side .cb-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+.cb .cb-side .cb-tot { display: grid; grid-template-columns: auto auto; gap: 1px 10px; font-size: 12px; margin-bottom: 6px; }
+.cb .cb-side .cb-tot b { text-align: right; }
+.cb .cb-side .cb-tot .big { font-size: 15px; }
+.cb .cb-side .cb-meta { display: flex; gap: 12px; font-size: 11px; margin-bottom: 4px; }
+.cb .cb-side .cb-meta span b { display: block; font-size: 12px; }
+/* scan screens (ScanParts.jsx) */
+.cb .cb-sub { margin-left: 10px; font-size: 14px; font-weight: 600; color: #c0392b; }
+.cb .cb-scan { background: #fff4d6 !important; border-color: #f0a35e !important; font-weight: 700; letter-spacing: .5px; }
+.cb .cb-result { margin: 4px 0; padding: 4px 8px; border-radius: 4px; font-size: 14px; font-weight: 700; }
+.cb .cb-result.ok { background: #e3f6e5; color: #1e7b34; }
+.cb .cb-result.bad { background: #fde6e4; color: #b42318; }
+.cb .cb-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 6px; font-size: 12px; }
+.cb .cb-bar b { margin-right: 4px; }
+.cb .cb-table .ant-table-cell { padding: 2px 6px !important; font-size: 12px; white-space: nowrap; }
+.cb .cb-table .ant-table-thead .ant-table-cell { font-weight: 700; }
+.cb .cb-exportbar { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; }
+.cb .cb-orange { background: #f08a24 !important; border-color: #f08a24 !important; color: #fff !important; }
+.cb .cb-red { background: #d93025 !important; border-color: #d93025 !important; color: #fff !important; }
+.cb .cb-grey { background: #6b7280 !important; border-color: #6b7280 !important; color: #fff !important; }
+.cb .cb-chk { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 1100px) {
+  .cb .cb-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .cb .cb-grid > .cb-f { grid-column: span 4 !important; }
+  .cb .cb-split, .cb .cb-bottom { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) { .cb .cb-grid > .cb-f { grid-column: span 12 !important; } }
