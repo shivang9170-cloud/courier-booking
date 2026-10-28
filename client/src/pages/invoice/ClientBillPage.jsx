@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { App, Button, Card, Col, DatePicker, Empty, Form, Input, Row, Space, Table, Tag, Tooltip, Typography } from 'antd';
-import { CheckSquareOutlined, CloseSquareOutlined, PrinterOutlined, SaveOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons';
+import { CheckSquareOutlined, CloseSquareOutlined, SaveOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { api, errorMessage } from '../../api/client.js';
 import SearchSelect from '../../components/SearchSelect.jsx';
 import { arrowNav } from '../../utils/arrowNav.js';
@@ -153,8 +153,7 @@ export default function ClientBillPage() {
               </Form.Item>
             </Col>
             <Col xs={12} md={3}>
-              <Form.Item label="Due date" name="dueDate" rules={[{ required: true, message: 'Enter the due date' }]}
-                extra={client ? `Credit period ${client.creditPeriod || 0} day(s)` : undefined}>
+              <Form.Item label="Due date" name="dueDate" rules={[{ required: true, message: 'Enter the due date' }]}>
                 <DatePicker format={DATE_FMT} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
@@ -195,9 +194,6 @@ export default function ClientBillPage() {
           </>
         )}
       </Card>
-      <Typography.Paragraph type="secondary" style={{ marginTop: 8 }}>
-        <PrinterOutlined /> After saving, the bill opens for printing; it can be printed again from the bill list.
-      </Typography.Paragraph>
     </div>
   );
 }

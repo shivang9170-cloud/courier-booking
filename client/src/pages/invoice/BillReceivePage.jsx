@@ -109,7 +109,7 @@ function NewReceipt() {
           </>
         )}
         <Col xs={12} md={4}><Form.Item label="Manual BR no." name="manualNo"><Input maxLength={50} /></Form.Item></Col>
-        <Col xs={12} md={4}><Form.Item label="Other income" name="otherIncome" extra="Extra money, not against a bill"><InputNumber min={0} style={{ width: '100%' }} /></Form.Item></Col>
+        <Col xs={12} md={4}><Form.Item label="Other income" name="otherIncome"><InputNumber min={0} style={{ width: '100%' }} /></Form.Item></Col>
         <Col xs={24} md={8}><Form.Item label="Remarks" name="remarks"><Input maxLength={500} /></Form.Item></Col>
       </Row>
       {!client ? <Empty description="Select the client to list its outstanding bills" /> : (

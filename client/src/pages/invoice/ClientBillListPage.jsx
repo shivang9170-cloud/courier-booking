@@ -81,9 +81,6 @@ function BillDetail({ billNo, onClose }) {
                 })}>Cancel bill</Button>
             </Space.Compact>
           )}
-          {['Part paid', 'Paid'].includes(data.status) && (
-            <Typography.Text type="secondary">Money is received against this bill; cancel the receipt first to cancel the bill.</Typography.Text>
-          )}
         </Space>
       )}
     </Drawer>

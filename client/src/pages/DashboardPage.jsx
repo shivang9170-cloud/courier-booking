@@ -227,7 +227,6 @@ function AnalyticsDashboard() {
       <Space wrap align="center" style={{ width: '100%', justifyContent: 'space-between', marginBottom: 12 }}>
         <div>
           <Typography.Title level={3} style={{ margin: 0 }}>Welcome, {user.userName || user.userId}</Typography.Title>
-          <Typography.Text type="secondary">{user.divName} · FY {user.financialYear}</Typography.Text>
         </div>
       </Space>
       <Card size="small" style={{ marginBottom: 12 }}>

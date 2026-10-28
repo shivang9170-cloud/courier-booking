@@ -486,7 +486,7 @@ export default function BookingPage({ docType: initialType = 'NONDOC', mode = 'n
       title={openMode
         ? (
           <Space>
-            {`${editMode ? 'Edit' : 'Cancel'}${loaded ? ` · AWB ${loaded.header.docketNo}` : ''}`}
+            {`${editMode ? 'Booking Edit' : 'Booking Cancel'}${loaded ? ` · AWB ${loaded.header.docketNo}` : ''}`}
             {cancelled && <Tag color="red">Cancelled</Tag>}
             {!isAdmin && <Tag>Read only</Tag>}
           </Space>

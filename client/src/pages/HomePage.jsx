@@ -19,7 +19,6 @@ export default function HomePage() {
   return (
     <div className="page-card">
       <Typography.Title level={4} style={{ marginTop: 0 }}>Welcome, {user.userName || user.userId}</Typography.Title>
-      <Typography.Paragraph type="secondary">{user.divName} · FY {user.financialYear}</Typography.Paragraph>
       {error && <Alert type="error" showIcon message={errorMessage(error)} />}
       {isLoading ? <Skeleton active /> : (
         <Row gutter={[16, 16]}>

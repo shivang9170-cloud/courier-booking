@@ -224,7 +224,7 @@ function Zones({ opts, refresh }) {
         <Button size="small" onClick={() => downloadZoneSheet()}>Download Template</Button>
         <Button size="small" onClick={downloadAll} disabled={!pins}>Download Current</Button>
         <Button size="small" onClick={() => fileRef.current?.click()}>Choose Excel…</Button>
-        <Checkbox checked={replace} onChange={(e) => setReplace(e.target.checked)}>Replace the whole list (else add / change)</Checkbox>
+        <Checkbox checked={replace} onChange={(e) => setReplace(e.target.checked)}>Replace the whole list</Checkbox>
         <Button size="small" className="cb-orange" onClick={save} loading={busy} disabled={!file?.rows.length || problems.length > 0}>Save Zones</Button>
         {clock}
       </div>

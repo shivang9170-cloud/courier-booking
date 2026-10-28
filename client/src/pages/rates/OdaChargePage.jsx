@@ -71,7 +71,7 @@ function NewOdaForm({ open, initial, onClose, onSaved }) {
             <Form.Item name="distance" label="Distance (km)"><InputNumber min={0} max={5000} style={{ width: '100%' }} /></Form.Item>
           </Col>
           <Col xs={12} md={8}>
-            <Form.Item name="effectiveDate" label="Effective from" rules={[{ required: true, message: 'Effective date' }]} extra="After today">
+            <Form.Item name="effectiveDate" label="Effective from" rules={[{ required: true, message: 'Effective date' }]}>
               <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} disabledDate={(d) => !d.isAfter(dayjs(), 'day')} />
             </Form.Item>
           </Col>
@@ -124,8 +124,6 @@ export default function OdaChargePage() {
         <Radio.Group optionType="button" value={status} onChange={(e) => setStatus(e.target.value)}
           options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }, { value: 'all', label: 'All' }]} />
       </Space>
-      <Alert type="info" showIcon style={{ marginBottom: 12 }}
-        message="The docket takes the rate in force on the booking day (latest effective date on or before today). A new rate is a new version; older ones stay." />
       {error && <Alert type="error" showIcon message={errorMessage(error)} style={{ marginBottom: 12 }} />}
       <Table
         size="small"

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Alert, App, Button, Card, Checkbox, Col, DatePicker, Divider, Drawer, Form, Input, InputNumber, Popconfirm, Radio, Row, Select, Space,
-  Switch, Table, Tag, Typography,
+  Switch, Table, Tag,
 } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -109,8 +109,7 @@ function EmployeeForm({ open, id, opts, onClose, onSaved }) {
           {/* one branch in this copy: the employee's branch is the login's branch (not shown) */}
           <Form.Item name="branch" hidden><Input /></Form.Item>
           <Col xs={24} md={8}>
-            <Form.Item name="location" label="Location" rules={locations.length ? req('Select location') : []}
-              extra={branch && !locLoading && !locations.length ? 'No locations set up yet' : undefined}>
+            <Form.Item name="location" label="Location" rules={locations.length ? req('Select location') : []}>
               {/* "+ New Location" for this branch when it has none / not the one needed */}
               <MasterSelect master="location" options={locations} loading={locLoading} disabled={!branch} quickInitial={{ branch_code: branch }} />
             </Form.Item>
@@ -234,11 +233,6 @@ function EmployeeForm({ open, id, opts, onClose, onSaved }) {
               <Form.Item name="costVisible" valuePropName="checked" noStyle><Checkbox>Cost visible</Checkbox></Form.Item>
             </Space>
           </Col>
-          <Col xs={24}>
-            <Typography.Text type="secondary" style={{ display: 'block', marginTop: 12 }}>
-              Photo and document upload is not available in the new app yet.
-            </Typography.Text>
-          </Col>
         </Row>
       </Form>
     </Drawer>
@@ -275,7 +269,6 @@ export default function EmployeeMasterPage() {
           options={[{ value: '', label: 'All designations' }, ...(opts?.designations ?? [])]} />
         <Radio.Group optionType="button" value={status} onChange={(e) => setStatus(e.target.value)}
           options={[{ value: 'all', label: 'All' }, { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} />
-        <Typography.Text type="secondary">{data.length} employee(s) in {user.divName || user.divCode}</Typography.Text>
       </Space>
       {error && <Alert type="error" showIcon message={errorMessage(error)} style={{ marginBottom: 12 }} />}
       <Table
@@ -299,7 +292,7 @@ export default function EmployeeMasterPage() {
             render: (_, r) => canEdit && (
               <Space>
                 <Button size="small" icon={<EditOutlined />} aria-label={`Edit ${r.name}`} onClick={() => setEditing(r.id)} />
-                <Popconfirm title={`Delete ${r.name}?`} description="Only possible if no login, permission, pickup, DRS, client, vendor or ledger entry uses the employee."
+                <Popconfirm title={`Delete ${r.name}?`}
                   okText="Delete" okButtonProps={{ danger: true }} onConfirm={() => remove.mutateAsync(r.id)}>
                   <Button size="small" danger icon={<DeleteOutlined />} aria-label={`Delete ${r.name}`} />
                 </Popconfirm>

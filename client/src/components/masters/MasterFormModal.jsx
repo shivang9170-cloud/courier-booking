@@ -4,10 +4,10 @@
 //   * fields with autofill fill their related fields (City -> State + Branch, GSTIN -> State …)
 //   * drop-downs of other masters offer "+ New …" (MasterSelect), so a missing State / District is added right there
 //   * "Save & New" (allowSaveNew) keeps the form open for the next record with the same drop-down choices
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  App, Button, Checkbox, Form, Input, InputNumber, Modal, Radio, Select, Typography,
+  App, Button, Checkbox, Form, Input, InputNumber, Modal, Radio, Select,
 } from 'antd';
 import { api, errorMessage } from '../../api/client.js';
 import MasterSelect from './MasterSelect.jsx';
@@ -73,7 +73,6 @@ export default function MasterFormModal({ masterKey, def, row = null, initial, o
   const { message } = App.useApp();
   const queryClient = useQueryClient();
   const [form] = Form.useForm();
-  const [filled, setFilled] = useState([]);   // labels of the fields the last autofill set
   const addNext = useRef(false);
   const autofillSeq = useRef(0);
   const suggested = useRef('');   // the code last suggested from the name (replaced while the user has not typed his own)
@@ -101,7 +100,6 @@ export default function MasterFormModal({ masterKey, def, row = null, initial, o
   // A new record: defaults, `initial`, and (after "Save & New") the drop-down / status / tick choices just used.
   async function start(previous) {
     form.resetFields();
-    setFilled([]);
     if (editing) {
       const values = {};
       for (const f of def.fields) {
@@ -150,7 +148,6 @@ export default function MasterFormModal({ masterKey, def, row = null, initial, o
           .filter(([k]) => !locked.current.has(k) && (!onlyEmpty || !form.getFieldValue(k))));
         if (!Object.keys(set).length) continue;
         form.setFieldsValue(set);
-        setFilled(def.fields.filter((x) => x.name in set).map((x) => x.label));
       } catch { /* nothing filled */ }
     }
   }
@@ -211,18 +208,11 @@ export default function MasterFormModal({ masterKey, def, row = null, initial, o
             valuePropName={f.type === 'checkbox' ? 'checked' : 'value'}
             rules={f.required ? [{ required: true, whitespace: true, message: `${f.label} is required` }] : []}
             normalize={f.upper ? (v) => (typeof v === 'string' ? v.toUpperCase() : v) : undefined}
-            extra={editing && f.createOnly ? 'Cannot be changed' : undefined}
           >
             <FieldInput masterKey={masterKey} field={f} def={def} editing={editing} form={form} />
           </Form.Item>
         ))}
       </Form>
-      {filled.length > 0 && (
-        <Typography.Text type="success" style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>
-          Filled automatically: {filled.join(', ')} — change if needed
-        </Typography.Text>
-      )}
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>Legacy page: {def.legacyPage}</Typography.Text>
     </Modal>
   );
 }

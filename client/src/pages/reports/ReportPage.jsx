@@ -234,7 +234,6 @@ export default function ReportPage() {
         <Space size={8} wrap>
           <Link to="/reports" className="report-noprint"><ArrowLeftOutlined /></Link>
           <span>{def.title}</span>
-          <Typography.Text type="secondary" style={{ fontWeight: 'normal', fontSize: 13 }}>{def.description}</Typography.Text>
         </Space>
       )}>
       <style>{`

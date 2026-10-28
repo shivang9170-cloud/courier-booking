@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Card, Col, Empty, Input, List, Row, Skeleton, Tag, Typography } from 'antd';
+import { Alert, Card, Col, Empty, Input, List, Row, Skeleton, Tag } from 'antd';
 import {
   AccountBookOutlined, CarOutlined, FileTextOutlined, SafetyOutlined, ShopOutlined, TeamOutlined,
 } from '@ant-design/icons';
@@ -31,16 +31,14 @@ export default function ReportsHubPage() {
           return (
             <Col key={c.key} xs={24} lg={12} xxl={8}>
               <Card size="small" style={{ height: '100%' }}
-                title={<><Icon style={{ marginRight: 8 }} />{c.title} <Tag style={{ marginLeft: 6 }}>{list.length}</Tag></>}
-                extra={<Typography.Text type="secondary" style={{ fontSize: 12 }}>{c.description}</Typography.Text>}>
+                title={<><Icon style={{ marginRight: 8 }} />{c.title} <Tag style={{ marginLeft: 6 }}>{list.length}</Tag></>}>
                 <List
                   size="small"
                   dataSource={list}
                   renderItem={(r) => (
                     <List.Item style={{ paddingInline: 4 }}>
                       <List.Item.Meta
-                        title={<Link to={`/reports/${r.key}`}>{r.title}</Link>}
-                        description={<span style={{ fontSize: 12 }}>{r.description}</span>} />
+                        title={<Link to={`/reports/${r.key}`}>{r.title}</Link>} />
                     </List.Item>
                   )}
                 />

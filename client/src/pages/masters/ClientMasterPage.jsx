@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Alert, App, Button, Card, Checkbox, Col, DatePicker, Divider, Drawer, Form, Input, InputNumber, Popconfirm, Radio, Row, Select, Space,
-  Switch, Table, Tag, Typography,
+  Switch, Table, Tag,
 } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -110,7 +110,7 @@ function ClientForm({ open, id, opts, onClose, onSaved }) {
       <Form form={form} layout="vertical" disabled={editing && isFetching && !client}>
         <Row gutter={12}>
           <Col xs={24} md={20}>
-            <Form.Item name="name" label="Client name" extra={editing ? 'Part of the client ledgers — cannot be changed' : undefined}
+            <Form.Item name="name" label="Client name"
               rules={editing ? [] : [{ required: true, min: 2, message: 'Enter client name' }]}>
               <Input maxLength={200} disabled={editing} {...upper} />
             </Form.Item>
@@ -296,7 +296,6 @@ export default function ClientMasterPage() {
         <Input.Search placeholder="Name, code, city, GSTIN or phone" allowClear onSearch={setQ} style={{ width: 280 }} />
         <Radio.Group optionType="button" value={status} onChange={(e) => setStatus(e.target.value)}
           options={[{ value: 'all', label: 'All' }, { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} />
-        <Typography.Text type="secondary">{data.length} client(s) in {user.divName || user.divCode}</Typography.Text>
       </Space>
       {error && <Alert type="error" showIcon message={errorMessage(error)} style={{ marginBottom: 12 }} />}
       <Table
@@ -319,7 +318,7 @@ export default function ClientMasterPage() {
             render: (_, r) => canEdit && (
               <Space>
                 <Button size="small" icon={<EditOutlined />} aria-label={`Edit ${r.name}`} onClick={() => setEditing(r.id)} />
-                <Popconfirm title={`Delete ${r.name}?`} description="Only possible if no docket, rate, login or ledger entry uses it."
+                <Popconfirm title={`Delete ${r.name}?`}
                   okText="Delete" okButtonProps={{ danger: true }} onConfirm={() => remove.mutateAsync(r.id)}>
                   <Button size="small" danger icon={<DeleteOutlined />} aria-label={`Delete ${r.name}`} />
                 </Popconfirm>
