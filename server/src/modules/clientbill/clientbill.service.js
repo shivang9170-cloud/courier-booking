@@ -265,10 +265,16 @@ export async function getBill(user, billNo) {
   if (!h) throw notFound(`Bill ${billNo} not found`);
   const rows = await query(
     `select d.*, isnull(nullif(g.destination, ''), g.destination_branch) as destination, g.consignee_name, g.consigner_city as origin,
-            case when upper(isnull(cb.sale_type, '')) = 'CREDIT' then 'Credit' else 'Cash' end as sale_type
+            case when upper(isnull(cb.sale_type, '')) = 'CREDIT' then 'Credit' else 'Cash' end as sale_type,
+            isnull(bm.mode_name, g.booking_mode) as mode_name, g.booking_mode as mode_code,
+            isnull(fw.name, m.forwarder_code) as forwarder, mi.manifest_no
        from client_bill_charge_details d
        left join grn_master g on g.docket_no = d.docket_no
        left join courier_booking cb on cb.docket_no = d.docket_no
+       left join booking_mode bm on bm.mode_code = g.booking_mode
+       left join courier_manifest_item mi on mi.docket_no = d.docket_no
+       left join courier_manifest m on m.manifest_no = mi.manifest_no
+       left join courier_forwarder fw on fw.code = m.forwarder_code
       where d.bill_no = @no order by d.booking_date, d.docket_no`, { no: billNo });
   return {
     billNo: s(h.bill_no), billDate: iso(h.bill_date), dueDate: iso(h.DueDate), status: s(h.status), taxType: s(h.StaxRemark),
@@ -283,7 +289,8 @@ export async function getBill(user, billNo) {
     },
     dockets: rows.map((r) => ({
       docketNo: s(r.docket_no), bookingDate: iso(r.booking_date), saleType: s(r.sale_type), origin: s(r.origin), destination: s(r.destination),
-      receiver: s(r.consignee_name), invoiceNos: s(r.Invoice_no), packages: n(r.package), weight: n(r.weight),
+      receiver: s(r.consignee_name), invoiceNos: s(r.Invoice_no), mode: s(r.mode_name), modeCode: s(r.mode_code),
+      forwarder: s(r.forwarder), manifestNo: r.manifest_no == null ? '' : String(r.manifest_no), packages: n(r.package), weight: n(r.weight),
       freight: n(r.freight_charges), docketCharge: n(r.docket_charge), otherCharge: n(r.other_charges), fuel: n(r.Furelcharge_Amount),
       cgst: n(r.CGST_Amt), sgst: n(r.SGST_Amt), igst: n(r.IGST_Amt), afterTax: n(r.after_tax), total: n(r.grand_total),
     })),

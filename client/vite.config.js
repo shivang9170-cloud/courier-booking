@@ -17,6 +17,7 @@ export default defineConfig({
     alias: [{ find: /^antd$/, replacement: path.resolve(here, 'src/ui/antd.jsx') }],
   },
   server: {
+    host: true,
     port: 5175,
     proxy: {
       // keep the browser's Host (and send X-Forwarded-Host): the API's CSRF check accepts a page served from the same host,
@@ -25,6 +26,7 @@ export default defineConfig({
       // the company website (Website/), served by the API — same address as the app, so its Login button can open /login
       '/website': { target: process.env.VITE_API_TARGET || 'http://localhost:4002', changeOrigin: false, xfwd: true },
     },
+    allowedHosts: true,
     // Allow both the given path and its real path: on Windows, folders under
     // redirected/virtualised locations (e.g. Store-app AppData) resolve elsewhere.
     fs: { allow: [...new Set([repoRoot, realpathSync.native(repoRoot)])] },

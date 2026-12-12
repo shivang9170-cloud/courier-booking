@@ -40,6 +40,10 @@ export function upgradeScripts(dir = DEV_DIR) {
 
 /** Runs what is missing; returns { applied: [file], failed: [{ file, error }], skipped?: reason }. */
 export async function upgradeDatabase({ dir = DEV_DIR } = {}) {
+  if (process.env.USE_SQLITE === '1') {
+    logger.info('Database upgrade skipped in SQLite demo mode');
+    return { applied: [], failed: [], skipped: 'sqlite' };
+  }
   const pool = await getPool('main');
   const run = (text) => pool.request().batch(text);
   const result = { applied: [], failed: [] };

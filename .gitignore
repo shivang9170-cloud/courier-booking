@@ -17,3 +17,8 @@ docs/test-reports/
 
 # Windows exe package (packaging/windows/build-exe.ps1)
 windows-package/
+
+# Demo runtime data (lock file, SQLite db)
+server/data/
+installer/*.msi
+installer/*.exe

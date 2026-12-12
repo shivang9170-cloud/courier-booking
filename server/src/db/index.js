@@ -9,6 +9,11 @@
 import { config } from '../config.js';
 import { logger } from '../utils/logger.js';
 
+// USE_SQLITE=1: portable demo mode — delegate to sqlite.js
+const _useSqlite = process.env.USE_SQLITE === '1';
+let _sqlite;
+if (_useSqlite) _sqlite = await import('./sqlite.js');
+
 let sqlLib; // the `mssql` module for the configured driver
 const pools = new Map();
 
@@ -52,16 +57,19 @@ function toPoolConfig(c) {
 }
 
 export async function initDb() {
+  if (_useSqlite) return _sqlite.initDb();
   sqlLib = await loadDriver(config.db.driver);
   await getPool('main');
 }
 
 export function sql() {
+  if (_useSqlite) return _sqlite.sql();
   if (!sqlLib) throw new Error('Database driver not initialised; call initDb() first');
   return sqlLib;
 }
 
 export async function getPool(name = 'main') {
+  if (_useSqlite) return null;
   if (pools.has(name)) return pools.get(name);
   const c = name === 'fleet' ? config.fleetDb : config.db;
   if (!c) return null;
@@ -74,6 +82,7 @@ export async function getPool(name = 'main') {
 }
 
 export async function closeDb() {
+  if (_useSqlite) return _sqlite.closeDb();
   for (const p of pools.values()) {
     try { (await p).close(); } catch { /* ignore */ }
   }
@@ -109,6 +118,7 @@ async function newRequest({ tx, db = 'main' } = {}) {
 
 /** Run parameterised SQL text. Returns the first recordset (array of rows). */
 export async function query(text, inputs, opts) {
+  if (_useSqlite) return _sqlite.query(text, inputs, opts);
   const request = await newRequest(opts);
   bindInputs(request, inputs);
   const result = await request.query(text);
@@ -123,6 +133,7 @@ export async function query(text, inputs, opts) {
  * @returns {{ recordset, recordsets, output, returnValue, rowsAffected }}
  */
 export async function exec(proc, inputs = {}, outputs = {}, opts = {}) {
+  if (_useSqlite) return _sqlite.exec(proc, inputs, outputs, opts);
   const request = await newRequest(opts);
   bindInputs(request, inputs);
   for (const [name, t] of Object.entries(outputs)) {
@@ -140,7 +151,9 @@ export async function exec(proc, inputs = {}, outputs = {}, opts = {}) {
 }
 
 /** Run `fn(tx)` inside a transaction on the main database; commits or rolls back. */
-export async function withTransaction(fn, { db = 'main' } = {}) {
+export async function withTransaction(fn, { db: dbName = 'main' } = {}) {
+  if (_useSqlite) return _sqlite.withTransaction(fn);
+  const db = dbName;
   const pool = await getPool(db);
   const tx = new (sql().Transaction)(pool);
   await tx.begin();
@@ -160,6 +173,7 @@ export async function withTransaction(fn, { db = 'main' } = {}) {
  * best-effort, logged, and skipped entirely when FLEET_DB_NAME is not set.
  */
 export async function mirrorToFleet(proc, inputs, outputs) {
+  if (_useSqlite) return;
   if (!config.fleetDb) return;
   try {
     await exec(proc, inputs, outputs, { db: 'fleet' });

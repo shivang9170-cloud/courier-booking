@@ -95,7 +95,7 @@ export function assertConfig() {
   }
   if (config.isProd && config.jwt.secret && config.jwt.secret.length < 32) problems.push('JWT_SECRET must be at least 32 characters in production');
   if (config.corsOrigins.includes('*')) problems.push('CORS_ORIGINS must list the allowed sites — "*" is not allowed');
-  if (!config.db) problems.push('DB_NAME is not set');
+  if (!config.db && process.env.USE_SQLITE !== '1') problems.push('DB_NAME is not set');
   if (problems.length) {
     throw new Error(`Invalid configuration:\n - ${problems.join('\n - ')}`);
   }

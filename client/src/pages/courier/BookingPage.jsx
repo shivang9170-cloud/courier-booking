@@ -136,6 +136,9 @@ export default function BookingPage({ docType: initialType = 'NONDOC', mode = 'n
   const autoFreight = useRef(null);                       // the freight the Rate Master last put in (a typed one is kept)
   const awbChecked = useRef('');
   const picked = useRef({});                              // role → the name picked from the list (typed over: not that party)
+  const stickyClient = useRef(() => { try { const s = sessionStorage.getItem('stickyClient'); return s ? JSON.parse(s) : null; } catch { return null; } });
+  if (typeof stickyClient.current === 'function') stickyClient.current = stickyClient.current();
+  const setStickyClient = (v) => { stickyClient.current = v; try { if (v) sessionStorage.setItem('stickyClient', JSON.stringify(v)); else sessionStorage.removeItem('stickyClient'); } catch {} };
 
   const { data: opts } = useQuery({ queryKey: ['docket-options'], queryFn: () => get('/dockets/options'), staleTime: 10 * 60_000 });
   const modes = opts?.bookingModes ?? [];
@@ -163,9 +166,13 @@ export default function BookingPage({ docType: initialType = 'NONDOC', mode = 'n
 
   // ------------------------------------------------------------------ a new booking
   async function start(type = docType) {
+    const sc = stickyClient.current;
     form.resetFields();
     form.setFieldsValue({ ...blankBooking(user, type), source: 'D', additionalCharges: [], additionalChargesTax: [] });
     setRateNote(''); setLoaded(null); setCancelRemark(''); autoFreight.current = null; awbChecked.current = ''; picked.current = {};
+    if (sc) {
+      form.setFieldsValue({ onAccountOf: sc.onAccountOf, clientText: sc.clientText, clientGstin: sc.clientGstin, saleType: 'CREDIT', customerType: 'Contractual Client' });
+    }
     const [num1, origin, city] = await Promise.all([
       openMode ? null : get('/dockets/lookup/next-number').catch(() => null),
       get('/dockets/lookup/origin-locations').catch(() => null),
@@ -175,6 +182,7 @@ export default function BookingPage({ docType: initialType = 'NONDOC', mode = 'n
     if (origin?.default) form.setFieldValue('originLocation', origin.default);
     // the sender is in the booking branch's city unless changed
     if (city?.city) form.setFieldValue('consigner', { ...form.getFieldValue('consigner'), city: city.city, cityCode: city.cityCode || user.cityCode, state: city.state });
+    if (sc) fetchBillingAt().catch(() => {});
     setTimeout(() => document.getElementById('bk-awb')?.focus(), 50);
   }
   useEffect(() => { start(initialType); }, [initialType]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -261,6 +269,7 @@ export default function BookingPage({ docType: initialType = 'NONDOC', mode = 'n
       if (d.deliveryModes?.length === 1) form.setFieldValue('deliveryMode', d.deliveryModes[0]);
       await fetchBillingAt();
       applySaleType('CREDIT');
+      setStickyClient({ onAccountOf, clientText: `${d.client.name} (${d.client.code})`, clientGstin: d.party.gstin || '' });
     } catch (e) {
       message.error(errorMessage(e));
       setWalkIn();
@@ -271,6 +280,7 @@ export default function BookingPage({ docType: initialType = 'NONDOC', mode = 'n
   function setWalkIn() {
     form.setFieldsValue({ onAccountOf: '', clientText: '', clientGstin: '', customerType: 'General Client', billingAt: '' });
     applySaleType('CASH');
+    setStickyClient(null);
   }
 
   /** CREDIT: the freight comes from the Rate Master (a typed one is dropped); CASH: typed by hand (the Rate Master's dropped) */
@@ -596,7 +606,7 @@ export default function BookingPage({ docType: initialType = 'NONDOC', mode = 'n
 
         <Space wrap>
           {(!openMode || (editMode && isAdmin && loaded && !cancelled)) && (
-            <Button type="primary" size="large" htmlType="submit" icon={<SaveOutlined />} loading={saving}>{editMode ? 'Update' : 'Save & Print'}</Button>
+            <Button type="primary" size="large" htmlType="submit" icon={<SaveOutlined />} loading={saving}>{editMode ? 'Update' : 'Save'}</Button>
           )}
           {cancelMode && loaded && isAdmin && !cancelled && (
             <Button danger type="primary" size="large" disabled={false} icon={<StopOutlined />} onClick={cancelAwb}>Cancel AWB</Button>
